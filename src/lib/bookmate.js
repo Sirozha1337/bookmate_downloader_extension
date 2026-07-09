@@ -7,7 +7,7 @@
 import { buildEpub } from './epub.js';
 import { decryptValue, extractClientParams } from './decrypt.js';
 import { mergeEpisodes } from './merge.js';
-import { fetchWithCookie, blobToDataUrl, safeName, READER_BASE } from './http.js';
+import { fetchWithCookie, fetchWithRetry, blobToDataUrl, safeName, READER_BASE } from './http.js';
 
 const ENC = new TextEncoder();
 
@@ -43,7 +43,7 @@ async function downloadContentFiles(items, baseUrl, onProgress, pctStart, pctEnd
     const pct   = pctStart + Math.round((i / items.length) * (pctEnd - pctStart));
     onProgress(`  [${i + 1}/${items.length}] ${fname}`, pct);
     try {
-      const r = await fetchWithCookie(baseUrl + fname);
+      const r = await fetchWithRetry(baseUrl + fname);
       contentFiles[fname] = new Uint8Array(await r.arrayBuffer());
     } catch (err) {
       console.warn(`Could not download ${fname}:`, err);
